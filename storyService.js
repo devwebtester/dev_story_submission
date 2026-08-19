@@ -82,11 +82,13 @@ async function createDraftStory({
   ];
 
   // Submitter's email — shows up in Admin as "Story Submitter Email".
-  // Key/type must match the metafield definition exactly:
-  // namespace: custom, key: story_submiter_email, type: email
-  // Only sent when present — the "email" type rejects an empty string.
+  // Key must match the metafield definition exactly: namespace custom,
+  // key story_submiter_email. Type must be single_line_text_field —
+  // Shopify's metafields API does not accept "email" as a type value
+  // (the Admin UI's "Email" option is a validation format on top of
+  // single_line_text_field, not a separate type).
   if (email) {
-    metafields.push({ namespace: 'custom', key: 'story_submiter_email', value: email, type: 'email' });
+    metafields.push({ namespace: 'custom', key: 'story_submiter_email', value: email, type: 'single_line_text_field' });
   }
 
   const article = {

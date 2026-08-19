@@ -59,6 +59,7 @@ async function createDraftStory({
   quote,
   name,
   title,
+  email,
   imageBase64,
   imageFilename,
 }) {
@@ -80,6 +81,9 @@ async function createDraftStory({
       { namespace: 'custom', key: 'quote', value: quote || '', type: 'multi_line_text_field' },
       { namespace: 'custom', key: 'name', value: name || '', type: 'single_line_text_field' },
       { namespace: 'custom', key: 'story_title', value: title || '', type: 'single_line_text_field' },
+      // Submitter's email — shows up in Admin as "Story Submitter Email"
+      // once the matching metafield definition exists (namespace: custom, key: email).
+      { namespace: 'custom', key: 'email', value: email || '', type: 'single_line_text_field' },
     ],
   };
 

@@ -79,6 +79,7 @@ router.post('/story-submit', async (req, res) => {
       quote,
       name,
       title,
+      email,
       consent,
       image, // data URL: "data:image/png;base64,...."
       imageFilename,
@@ -91,6 +92,12 @@ router.post('/story-submit', async (req, res) => {
 
     if (!consent) {
       return res.status(400).json({ success: false, error: 'Please confirm consent before submitting.' });
+    }
+
+    const cleanEmail = sanitizeInline(email).slice(0, 150);
+    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (cleanEmail && !EMAIL_PATTERN.test(cleanEmail)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
     }
 
     let imageBase64 = null;
@@ -111,6 +118,7 @@ router.post('/story-submit', async (req, res) => {
       quote: cleanQuote.slice(0, 1000),
       name: sanitizeInline(name).slice(0, 100),
       title: sanitizeInline(title).slice(0, 150),
+      email: cleanEmail,
       imageBase64,
       imageFilename: imageFilename ? sanitizeInline(imageFilename).slice(0, 100) : 'upload.jpg',
     });

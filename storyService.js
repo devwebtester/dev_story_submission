@@ -72,19 +72,26 @@ async function createDraftStory({
   // the storefront card.
   const articleTitle = title || (name ? `${name}'s Story` : 'Customer Story');
 
+  const metafields = [
+    { namespace: 'custom', key: 'quote', value: quote || '', type: 'multi_line_text_field' },
+    { namespace: 'custom', key: 'name', value: name || '', type: 'single_line_text_field' },
+    { namespace: 'custom', key: 'story_title', value: title || '', type: 'single_line_text_field' },
+  ];
+
+  // Submitter's email — shows up in Admin as "Story Submitter Email".
+  // Key/type must match the metafield definition exactly:
+  // namespace: custom, key: story_submiter_email, type: email
+  // Only sent when present — the "email" type rejects an empty string.
+  if (email) {
+    metafields.push({ namespace: 'custom', key: 'story_submiter_email', value: email, type: 'email' });
+  }
+
   const article = {
     title: articleTitle,
     author: name || 'Anonymous',
     body_html: `<p>${quote}</p>`,
     published: false, // <-- always created as a draft for manual review
-    metafields: [
-      { namespace: 'custom', key: 'quote', value: quote || '', type: 'multi_line_text_field' },
-      { namespace: 'custom', key: 'name', value: name || '', type: 'single_line_text_field' },
-      { namespace: 'custom', key: 'story_title', value: title || '', type: 'single_line_text_field' },
-      // Submitter's email — shows up in Admin as "Story Submitter Email"
-      // once the matching metafield definition exists (namespace: custom, key: email).
-      { namespace: 'custom', key: 'email', value: email || '', type: 'single_line_text_field' },
-    ],
+    metafields,
   };
 
   if (imageBase64) {
